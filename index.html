@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1016">
+  <meta name="description" content="坦克大战（TANK BATTLE）——经典 Battle City 风格网页游戏。驾驶主战坦克穿越砖墙与钢墙，击退敌军装甲部队，守住最后的基地。支持键盘与触屏，纯离线可玩。">
+  <title>坦克大战 · TANK BATTLE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1016'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='12.5' fill='none' stroke='%23ffb43c' stroke-opacity='.5' stroke-width='2.5'/%3E%3Cg fill='%23e09a24'%3E%3Crect x='11' y='19' width='12' height='34' rx='4.5'/%3E%3Crect x='41' y='19' width='12' height='34' rx='4.5'/%3E%3C/g%3E%3Crect x='20' y='22' width='24' height='28' rx='5' fill='%23ffc14d'/%3E%3Crect x='28.8' y='8' width='6.4' height='22' rx='2.6' fill='%23ffe08a'/%3E%3Ccircle cx='32' cy='37' r='7.6' fill='%23ffe08a'/%3E%3Ccircle cx='32' cy='37' r='3' fill='%23b8770f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===================== 顶栏 ===================== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <g fill="#e09a24">
+              <rect x="4" y="7" width="6" height="19" rx="2"/>
+              <rect x="22" y="7" width="6" height="19" rx="2"/>
+            </g>
+            <g fill="#0e1218" opacity=".55">
+              <rect x="4" y="10.6" width="6" height="1.4"/>
+              <rect x="4" y="15.6" width="6" height="1.4"/>
+              <rect x="4" y="20.6" width="6" height="1.4"/>
+              <rect x="22" y="10.6" width="6" height="1.4"/>
+              <rect x="22" y="15.6" width="6" height="1.4"/>
+              <rect x="22" y="20.6" width="6" height="1.4"/>
+            </g>
+            <rect x="9" y="9" width="14" height="15" rx="3" fill="#ffc14d"/>
+            <rect x="14.6" y="2.4" width="2.8" height="11" rx="1.2" fill="#ffe08a"/>
+            <circle cx="16" cy="16.5" r="4.2" fill="#ffe08a"/>
+            <circle cx="16" cy="16.5" r="1.6" fill="#b8770f"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>坦克大战</h1>
+          <p class="brand-sub">
+            <span class="brand-en">TANK BATTLE</span>
+            <span class="brand-slash" aria-hidden="true">//</span>
+            <span class="brand-note">装甲防线</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="top-status" aria-hidden="true">
+        <i class="status-led"></i>
+        <span>离线作战模式</span>
+        <em>OFFLINE READY</em>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-sound" class="icon-btn" type="button" title="声音 (M)" aria-label="声音开关" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3.5 9.4v5.2h3.7l5.1 4.2V5.2L7.2 9.4z" fill="currentColor"/>
+            <path class="wave" d="M15.8 8.7a4.7 4.7 0 0 1 0 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path class="wave" d="M18.5 6.1a8.4 8.4 0 0 1 0 11.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path class="slash" d="M15.4 9.2l5.2 5.6M20.6 9.2l-5.2 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="icon-label">声音</span>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="暂停 (P)" aria-label="暂停 / 继续" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <g class="ico-pause">
+              <rect x="6.4" y="5" width="4" height="14" rx="1.3" fill="currentColor"/>
+              <rect x="13.6" y="5" width="4" height="14" rx="1.3" fill="currentColor"/>
+            </g>
+            <path class="ico-play" d="M8 5.3v13.4a.8.8 0 0 0 1.22.68l10.9-6.7a.8.8 0 0 0 0-1.36L9.22 4.62A.8.8 0 0 0 8 5.3z" fill="currentColor"/>
+          </svg>
+          <span class="icon-label label-idle">暂停</span>
+          <span class="icon-label label-paused">继续</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== 主区域 ===================== -->
+    <main class="layout">
+
+      <!-- 左：战场 -->
+      <section class="stage" aria-label="游戏区域">
+        <div class="canvas-frame">
+          <canvas id="game" width="960" height="960" role="img" aria-label="坦克大战游戏画面">您的浏览器不支持 Canvas，请使用现代浏览器打开本页面。</canvas>
+
+          <div id="overlay" class="overlay" role="dialog" aria-labelledby="overlay-title">
+            <div class="overlay-card">
+              <p id="overlay-kicker" class="overlay-kicker">MISSION BRIEFING</p>
+              <h2 id="overlay-title" class="overlay-title">坦克大战</h2>
+              <p id="overlay-text" class="overlay-text">敌军装甲部队正逼近我方基地。
+驾驶主战坦克，击退来犯之敌，守住防线！</p>
+              <div id="overlay-keys" class="overlay-keys">
+                <span class="key-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span class="key-or">/</span><kbd>方向键</kbd> 移动</span>
+                <span class="key-hint"><kbd>空格</kbd> 开火</span>
+                <span class="key-hint"><kbd>P</kbd> 暂停</span>
+                <span class="key-hint"><kbd>M</kbd> 静音</span>
+              </div>
+              <div class="overlay-actions">
+                <button id="overlay-primary" class="btn btn-primary" type="button">开始游戏</button>
+                <button id="overlay-secondary" class="btn btn-ghost hidden" type="button">返回菜单</button>
+              </div>
+              <p id="overlay-foot" class="overlay-foot">按 <kbd>Enter</kbd> 快速开始 · 3 个关卡 · 5 种道具</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 触屏控制（仅 body.touch 时显示） -->
+        <div class="touch-controls" id="touch-controls">
+          <div class="dpad" role="group" aria-label="方向控制">
+            <button class="dpad-btn up" data-key="up" type="button" aria-label="上">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15.5l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="dpad-btn left" data-key="left" type="button" aria-label="左">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15.5l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="dpad-center" aria-hidden="true"></span>
+            <button class="dpad-btn right" data-key="right" type="button" aria-label="右">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15.5l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="dpad-btn down" data-key="down" type="button" aria-label="下">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15.5l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <button class="fire-btn" id="btn-fire" type="button" aria-label="开火">开火<small>FIRE</small></button>
+        </div>
+      </section>
+
+      <!-- 右：战术面板 -->
+      <aside class="panel" aria-label="战斗信息面板">
+
+        <!-- 01 分数 -->
+        <section class="card card-score" aria-label="分数">
+          <header class="card-head">
+            <h3 class="card-title">分数<span class="card-sub">SCORE</span></h3>
+            <span class="card-idx" aria-hidden="true">01</span>
+          </header>
+          <div class="score-line">
+            <div id="hud-score" class="score-value" aria-live="polite">000000</div>
+            <span class="score-unit" aria-hidden="true">PTS</span>
+          </div>
+          <div class="score-best">
+            <span class="best-label">最高分<em>BEST</em></span>
+            <span class="best-leader" aria-hidden="true"></span>
+            <span id="hud-best" class="best-value">0</span>
+          </div>
+        </section>
+
+        <!-- 02 任务 -->
+        <section class="card card-mission" aria-label="关卡与生命">
+          <header class="card-head">
+            <h3 class="card-title">任务<span class="card-sub">MISSION</span></h3>
+            <span class="card-idx" aria-hidden="true">02</span>
+          </header>
+          <div class="mission-grid">
+            <div class="stat-block">
+              <span class="stat-label">关卡<em>STAGE</em></span>
+              <div class="stage-line">
+                <span id="hud-stage" class="stage-num">1 / 3</span>
+                <span id="hud-stage-name" class="stage-name">初阵</span>
+              </div>
+            </div>
+            <div class="stat-block">
+              <span class="stat-label">生命<em>LIVES</em></span>
+              <div id="hud-lives" class="lives" aria-label="剩余生命"><span class="life-tank"></span><span class="life-tank"></span><span class="life-tank"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 敌军 -->
+        <section class="card card-enemies" aria-label="敌军">
+          <header class="card-head">
+            <h3 class="card-title">敌军<span class="card-sub">ENEMIES</span></h3>
+            <span class="card-idx" aria-hidden="true">03</span>
+          </header>
+          <div class="enemy-body">
+            <div class="enemy-count">
+              <span id="hud-enemies" class="enemy-num">16</span>
+              <span class="enemy-left">剩余<em>LEFT</em></span>
+            </div>
+            <div id="enemy-chips" class="enemy-chips" aria-label="敌军编制"><i class="chip chip-basic"></i><i class="chip chip-basic"></i><i class="chip chip-fast"></i><i class="chip chip-basic"></i><i class="chip chip-power"></i><i class="chip chip-basic"></i><i class="chip chip-basic"></i><i class="chip chip-armor"></i><i class="chip chip-basic"></i><i class="chip chip-fast"></i><i class="chip chip-basic"></i><i class="chip chip-power"></i><i class="chip chip-basic"></i><i class="chip chip-bonus"></i><i class="chip chip-armor"></i><i class="chip chip-basic"></i></div>
+          </div>
+        </section>
+
+        <!-- 04 火力与状态 -->
+        <section class="card card-power" aria-label="火力与状态">
+          <header class="card-head">
+            <h3 class="card-title">火力<span class="card-sub">POWER</span></h3>
+            <span class="card-idx" aria-hidden="true">04</span>
+          </header>
+          <div id="hud-power" class="pips" aria-label="火力等级"><span class="pip on"></span><span class="pip"></span><span class="pip"></span></div>
+          <div class="sub-divider"><span>状态<em>STATUS</em></span></div>
+          <div id="hud-effects" class="effects" aria-live="polite"><span class="effect-empty">暂无增益</span></div>
+        </section>
+
+        <!-- 05 操作与道具 -->
+        <section class="card card-controls" aria-label="操作说明与道具图鉴">
+          <header class="card-head">
+            <h3 class="card-title">操作<span class="card-sub">CONTROLS</span></h3>
+            <span class="card-idx" aria-hidden="true">05</span>
+          </header>
+          <div class="controls-body">
+            <div class="keymap">
+              <div class="keymap-row">
+                <span class="keymap-label">移动</span>
+                <span class="keymap-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span class="key-or">/</span><kbd>方向键</kbd></span>
+              </div>
+              <div class="keymap-row">
+                <span class="keymap-label">开火</span>
+                <span class="keymap-keys"><kbd>空格</kbd><span class="key-or">/</span><kbd>J</kbd></span>
+              </div>
+              <div class="keymap-row">
+                <span class="keymap-label">暂停</span>
+                <span class="keymap-keys"><kbd>P</kbd><span class="key-or">/</span><kbd>Esc</kbd></span>
+              </div>
+              <div class="keymap-row">
+                <span class="keymap-label">静音</span>
+                <span class="keymap-keys"><kbd>M</kbd></span>
+              </div>
+              <div class="keymap-row">
+                <span class="keymap-label">开始 / 确认</span>
+                <span class="keymap-keys"><kbd>Enter</kbd></span>
+              </div>
+            </div>
+            <div class="items-block">
+              <div class="sub-divider"><span>道具<em>ITEMS</em></span></div>
+              <ul class="items">
+                <li>
+                  <span class="item-ico item-star" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 2.6l2.85 5.95 6.5.88-4.75 4.55 1.18 6.46L12 17.36 6.22 20.44l1.18-6.46L2.65 9.43l6.5-.88z"/></svg></span>火力升级
+                </li>
+                <li>
+                  <span class="item-ico item-shield" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 2.4l7.6 2.9v6.1c0 4.7-3.05 8.5-7.6 10.2-4.55-1.7-7.6-5.5-7.6-10.2V5.3z"/><path fill="none" stroke="#0d1420" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M8.4 12.1l2.6 2.6 4.7-5.1"/></svg></span>护盾
+                </li>
+                <li>
+                  <span class="item-ico item-freeze" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" focusable="false"><path stroke-width="2.4" d="M12 2.6v18.8M3.9 7.3l16.2 9.4M20.1 7.3L3.9 16.7"/><path stroke-width="1.8" d="M9.5 3.7L12 5.6l2.5-1.9M9.5 20.3L12 18.4l2.5 1.9"/></svg></span>冻结
+                </li>
+                <li>
+                  <span class="item-ico item-bomb" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.2" cy="14.1" r="6.6" fill="currentColor"/><path d="M14.7 9.6l2.6-2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path fill="currentColor" d="M18 2.3l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></span>炸弹
+                </li>
+                <li>
+                  <span class="item-ico item-shovel" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M2.5 4.5h19v4.3h-19zM2.5 10.3h7.4v4.3H2.5zM11.7 10.3h9.8v4.3h-9.8zM2.5 16.1h8.6v3.9H2.5zM12.9 16.1h8.6v3.9h-8.6z"/></svg></span>加固基地
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>坦克大战<em>TANK BATTLE</em></span>
+      <span class="foot-dot" aria-hidden="true"></span>
+      <span>致敬 1985 经典 · 纯离线单机</span>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
